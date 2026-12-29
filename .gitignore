@@ -6,8 +6,8 @@ test_simulation.exe
 fourmis
 *.o
 
-# Fichiers generes par la simulation et gnuplot
-evolution.txt
-pheromones.dat
-evolution.png
-heatmap.png
+# Fichiers generes par la simulation et gnuplot (racine uniquement)
+/evolution.txt
+/pheromones.dat
+/evolution.png
+/heatmap.png

@@ -9,11 +9,12 @@ Voir [Concepts.md](Concepts.md) pour les diagrammes (classes, sequence, etats) e
 ## Compilation & lancement
 
 ```bash
-make                        # compile ./simulation_executable (detecte SFML 2 ou 3 automatiquement)
-make SFML=0                 # compile sans SFML
+make                          # compile ./simulation_executable (detecte SFML 2 ou 3 automatiquement)
+make SFML=0                   # compile sans SFML
+make test                     # compile et lance les tests unitaires
 
 ./simulation_executable       # simulation rapide en console -> evolution.txt + pheromones.dat
-./simulation_executable --gui # simulation avec fenetre SFML
+./simulation_executable --gui --seed 37 # simulation avec fenetre SFML (colonie viable sur 10 ans)
 make plot                     # genere evolution.png et heatmap.png (gnuplot)
 ```
 
@@ -54,6 +55,12 @@ Tous les parametres (taille de la grille, nourriture, pheromones, probabilites, 
 | Soldat | Rouge | `(240, 60, 60)` |
 | Esclavagiste (ennemi) | Magenta | `(220, 40, 220)` |
 
+## Apercu des resultats (`--seed 37`)
+
+![Evolution de la population et du stock de nourriture](docs/evolution.png)
+
+![Heatmap des pheromones cumulees](docs/heatmap.png)
+
 ## Structure
 
 ```
@@ -61,18 +68,21 @@ Tous les parametres (taille de la grille, nourriture, pheromones, probabilites, 
 ├── plot.gp
 ├── README.md
 ├── Concepts.md          # Diagrammes UML et choix de conception
+├── docs/                # Exemples de graphiques generes
 ├── include/             # En-tetes (.hpp)
 │   ├── Config.hpp       # Constantes, Position et utilitaires aleatoires
 │   ├── Grille.hpp       # Terrain, obstacles, nourriture, pheromones
 │   ├── Fourmis.hpp      # Hierarchie Fourmi (Reine, Ouvriere, Eclaireur, Soldat, Esclavagiste)
 │   ├── Simulation.hpp   # Boucle principale et export evolution.txt
 │   └── Affichage.hpp    # Fenetre SFML minimale (optionnelle)
-└── src/                 # Implementations (.cpp)
-    ├── Grille.cpp
-    ├── Fourmis.cpp
-    ├── Simulation.cpp
-    ├── Affichage.cpp
-    └── main.cpp         # Point d'entree
+├── src/                 # Implementations (.cpp)
+│   ├── Grille.cpp
+│   ├── Fourmis.cpp
+│   ├── Simulation.cpp
+│   ├── Affichage.cpp
+│   └── main.cpp         # Point d'entree
+└── tests/
+    └── test_simulation.cpp # Tests unitaires
 ```
 
 ## Concepts C++ (35 / 39 — ~90 %)
