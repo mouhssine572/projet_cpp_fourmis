@@ -1,0 +1,11 @@
+# Binaires et objets compiles
+simulation_executable
+simulation_executable.exe
+fourmis
+*.o
+
+# Fichiers generes par la simulation et gnuplot
+evolution.txt
+pheromones.dat
+evolution.png
+heatmap.png

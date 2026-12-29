@@ -1,0 +1,102 @@
+#include "Affichage.hpp"
+#include "Simulation.hpp"
+#include <exception>
+#include <iomanip>
+#include <iostream>
+#include <stdexcept>
+#include <string>
+
+struct Options {
+    bool modeGui = false;
+    int maxTours = cfg::VIE_REINE_H;
+    unsigned int seed = 0;
+    bool aide = false;
+};
+
+static void afficherAide(const char* prog) {
+    std::cout << "Usage: " << prog << " [options]\n"
+              << "  --gui        Ouvre la fenetre SFML (Espace: pause, +/-: vitesse, Q: quitter)\n"
+              << "  --tours N    Nombre max de tours (defaut: " << cfg::VIE_REINE_H << " = 10 ans)\n"
+              << "  --seed N     Graine aleatoire (defaut: 0 = aleatoire)\n"
+              << "  --help       Affiche cette aide\n";
+}
+
+static Options lireOptions(int argc, char* argv[]) {
+    Options opt;
+    for (int i = 1; i < argc; ++i) {
+        std::string arg = argv[i];
+        if (arg == "--gui") {
+            opt.modeGui = true;
+        } else if (arg == "--tours" && i + 1 < argc) {
+            opt.maxTours = std::stoi(argv[++i]);
+        } else if (arg == "--seed" && i + 1 < argc) {
+            opt.seed = (unsigned int)std::stoul(argv[++i]);
+        } else if (arg == "--help" || arg == "-h") {
+            opt.aide = true;
+            return opt;
+        } else {
+            throw std::invalid_argument("Option inconnue ou valeur manquante : " + arg);
+        }
+    }
+    return opt;
+}
+
+static bool executerGui(Simulation& sim) {
+    Affichage ui;
+    if (!ui.ouvrir(sim)) return false;
+    while (ui.estOuvert() && !sim.terminee()) {
+        ui.gererEvenements();
+        if (ui.pretPourAvancer()) {
+            for (int k = 0; k < ui.toursParPas() && !sim.terminee(); ++k) {
+                sim.avancerTour();
+            }
+        }
+        ui.dessiner(sim);
+    }
+    if (ui.estOuvert()) ui.attendreFermeture(sim);
+    return true;
+}
+
+static void executerConsole(Simulation& sim) {
+    while (sim.avancerTour()) {
+        if (sim.tour() % (100 * cfg::HEURES_PAR_JOUR) == 0) {
+            std::cout << "Jour " << (sim.tour() / cfg::HEURES_PAR_JOUR)
+                      << " | Pop: " << sim.population()
+                      << " | Nourr: " << std::fixed << std::setprecision(2)
+                      << sim.nourriture() << "\n";
+        }
+    }
+}
+
+static void afficherResume(const Simulation& sim) {
+    std::cout << "Fin au tour " << sim.tour()
+              << " (Jour " << (sim.tour() / cfg::HEURES_PAR_JOUR) << ")"
+              << " | Pop: " << sim.population()
+              << " | Nourr: " << std::fixed << std::setprecision(2) << sim.nourriture()
+              << " | Raison: " << sim.raisonFin() << "\n"
+              << "Donnees ecrites dans evolution.txt et pheromones.dat\n";
+}
+
+int main(int argc, char* argv[]) {
+    try {
+        Options opt = lireOptions(argc, argv);
+        if (opt.aide) {
+            afficherAide(argv[0]);
+            return 0;
+        }
+
+        Simulation sim(opt.maxTours, opt.seed);
+        if (opt.modeGui) {
+            if (!executerGui(sim)) return 1;
+        } else {
+            executerConsole(sim);
+        }
+
+        afficherResume(sim);
+        return 0;
+    } catch (const std::exception& e) {
+        std::cerr << "Erreur : " << e.what() << "\n";
+        afficherAide(argv[0]);
+        return 1;
+    }
+}
