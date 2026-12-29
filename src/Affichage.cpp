@@ -150,7 +150,7 @@ void Affichage::dessinerFourmis(const Simulation& sim) {
         if (!e->vivante()) continue;
         image_.setPixel(e->pos().x, e->pos().y, COL_ESCLAVAGISTE);
     }
-    if (posReine.x >= 0) {
+    if (posReine) {
         image_.setPixel(posReine.x, posReine.y, COL_REINE);
     }
 }

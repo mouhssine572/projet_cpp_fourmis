@@ -1,4 +1,5 @@
 #include "Simulation.hpp"
+#include <iomanip>
 #include <stdexcept>
 
 Simulation::Simulation(int maxTours, unsigned int seed)
@@ -211,4 +212,13 @@ void Simulation::ecrireLog() {
     log_ << tour_ << ' ' << colonie_.size() << ' ' << nbReine << ' '
          << nbOuv << ' ' << nbEcl << ' ' << nbSol << ' '
          << esclavagistes_.size() << ' ' << nourriture_ << '\n';
+}
+
+std::ostream& operator<<(std::ostream& os, const Simulation& sim) {
+    return os << "Tour " << sim.tour_
+              << " (Jour " << (sim.tour_ / cfg::HEURES_PAR_JOUR) << ")"
+              << " | Pop: " << sim.colonie_.size()
+              << " | Nourr: " << std::fixed << std::setprecision(2) << sim.nourriture_
+              << " | Larves volees: " << sim.larvesVolees_
+              << " | Raison: " << sim.raisonFin_;
 }

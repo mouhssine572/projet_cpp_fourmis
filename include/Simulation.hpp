@@ -5,6 +5,7 @@
 #include "Grille.hpp"
 #include <fstream>
 #include <memory>
+#include <ostream>
 #include <string>
 #include <vector>
 
@@ -32,6 +33,8 @@ public:
     void signalerAgressionReine();
     void tuerUneEsclavagiste(Position p);
     void enregistrerVolLarves(int n) { larvesVolees_ += n; }
+
+    friend std::ostream& operator<<(std::ostream& os, const Simulation& sim);
 
 private:
     void ajouterFourmi(std::unique_ptr<Fourmi> f);

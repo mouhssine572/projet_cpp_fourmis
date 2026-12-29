@@ -4,6 +4,7 @@
 #include <cassert>
 #include <cstdlib>
 #include <ctime>
+#include <ostream>
 #include <vector>
 
 // Parametres de la simulation
@@ -61,12 +62,16 @@ struct Position {
     int x = 0;
     int y = 0;
 
+    explicit operator bool() const { return x >= 0 && y >= 0; }
     bool operator==(const Position& o) const { return x == o.x && y == o.y; }
     bool operator!=(const Position& o) const { return !(*this == o); }
     int dist2(const Position& o) const {
         int dx = x - o.x;
         int dy = y - o.y;
         return dx * dx + dy * dy;
+    }
+    friend std::ostream& operator<<(std::ostream& os, const Position& p) {
+        return os << '(' << p.x << ", " << p.y << ')';
     }
 };
 

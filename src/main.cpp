@@ -69,12 +69,7 @@ static void executerConsole(Simulation& sim) {
 }
 
 static void afficherResume(const Simulation& sim) {
-    std::cout << "Fin au tour " << sim.tour()
-              << " (Jour " << (sim.tour() / cfg::HEURES_PAR_JOUR) << ")"
-              << " | Pop: " << sim.population()
-              << " | Nourr: " << std::fixed << std::setprecision(2) << sim.nourriture()
-              << " | Larves volees: " << sim.larvesVolees()
-              << " | Raison: " << sim.raisonFin() << "\n"
+    std::cout << "Fin - " << sim << "\n"
               << "Donnees ecrites dans evolution.txt et pheromones.dat\n";
 }
 
