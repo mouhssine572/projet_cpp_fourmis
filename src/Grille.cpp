@@ -56,6 +56,7 @@ std::vector<Position> Grille::voisins4(Position p) const {
     static const int dx[4] = {1, -1, 0, 0};
     static const int dy[4] = {0, 0, 1, -1};
     std::vector<Position> res;
+    res.reserve(4);
     for (int i = 0; i < 4; ++i) {
         Position v{p.x + dx[i], p.y + dy[i]};
         if (dansLimites(v)) res.push_back(v);
@@ -65,6 +66,7 @@ std::vector<Position> Grille::voisins4(Position p) const {
 
 std::vector<Position> Grille::voisins8(Position p) const {
     std::vector<Position> res;
+    res.reserve(8);
     for (int dy = -1; dy <= 1; ++dy) {
         for (int dx = -1; dx <= 1; ++dx) {
             if (dx == 0 && dy == 0) continue;
@@ -282,6 +284,7 @@ void Grille::deposerPheromones(Position p, double quantite) {
 
 std::vector<std::pair<int, double>> Grille::evaporerEtCollecterDiffusions() {
     std::vector<std::pair<int, double>> apports;
+    apports.reserve(pheroActives_.size() * 4);
 
     for (int i : pheroActives_) {
         double avant = cases_[i].pheromones;
@@ -314,6 +317,7 @@ void Grille::appliquerDiffusions(const std::vector<std::pair<int, double>>& appo
 
 void Grille::nettoyerPheromonesInactives() {
     std::vector<int> suivantes;
+    suivantes.reserve(pheroActives_.size());
     for (int i : pheroActives_) {
         if (cases_[i].pheromones > 0.01) {
             suivantes.push_back(i);
@@ -322,7 +326,7 @@ void Grille::nettoyerPheromonesInactives() {
             estActive_[i] = false;
         }
     }
-    pheroActives_ = suivantes;
+    pheroActives_ = std::move(suivantes);
 }
 
 void Grille::majPheromones() {

@@ -1,4 +1,5 @@
 #include "Simulation.hpp"
+#include <algorithm>
 #include <iomanip>
 #include <stdexcept>
 
@@ -177,23 +178,19 @@ void Simulation::traiterJour() {
 }
 
 void Simulation::nettoyerMorts() {
-    std::vector<std::unique_ptr<Fourmi>> vivantes;
-    for (auto& f : colonie_) {
-        if (f->vivante()) {
-            vivantes.push_back(std::move(f));
-        } else if (f.get() == reine_) {
-            reine_ = nullptr;
-        }
-    }
-    colonie_ = std::move(vivantes);
+    auto itCol = std::remove_if(colonie_.begin(), colonie_.end(),
+        [this](const std::unique_ptr<Fourmi>& f) {
+            if (!f->vivante()) {
+                if (f.get() == reine_) reine_ = nullptr;
+                return true;
+            }
+            return false;
+        });
+    colonie_.erase(itCol, colonie_.end());
 
-    std::vector<std::unique_ptr<Esclavagiste>> esclVivantes;
-    for (auto& e : esclavagistes_) {
-        if (e->vivante()) {
-            esclVivantes.push_back(std::move(e));
-        }
-    }
-    esclavagistes_ = std::move(esclVivantes);
+    auto itEscl = std::remove_if(esclavagistes_.begin(), esclavagistes_.end(),
+        [](const std::unique_ptr<Esclavagiste>& e) { return !e->vivante(); });
+    esclavagistes_.erase(itEscl, esclavagistes_.end());
 }
 
 void Simulation::ecrireLog() {
