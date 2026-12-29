@@ -21,6 +21,27 @@ static void afficherAide(const char* prog) {
               << "  --help       Affiche cette aide\n";
 }
 
+static int lireEntier(const std::string& val, const std::string& nom) {
+    size_t pos = 0;
+    int res = std::stoi(val, &pos);
+    if (pos != val.size()) {
+        throw std::invalid_argument("Valeur invalide pour " + nom + " : " + val);
+    }
+    return res;
+}
+
+static unsigned int lireGraine(const std::string& val) {
+    if (val.empty() || val[0] == '-') {
+        throw std::invalid_argument("Graine invalide : " + val);
+    }
+    size_t pos = 0;
+    unsigned long res = std::stoul(val, &pos);
+    if (pos != val.size()) {
+        throw std::invalid_argument("Graine invalide : " + val);
+    }
+    return static_cast<unsigned int>(res);
+}
+
 static Options lireOptions(int argc, char* argv[]) {
     Options opt;
     for (int i = 1; i < argc; ++i) {
@@ -28,9 +49,9 @@ static Options lireOptions(int argc, char* argv[]) {
         if (arg == "--gui") {
             opt.modeGui = true;
         } else if (arg == "--tours" && i + 1 < argc) {
-            opt.maxTours = std::stoi(argv[++i]);
+            opt.maxTours = lireEntier(argv[++i], "--tours");
         } else if (arg == "--seed" && i + 1 < argc) {
-            opt.seed = (unsigned int)std::stoul(argv[++i]);
+            opt.seed = lireGraine(argv[++i]);
         } else if (arg == "--help" || arg == "-h") {
             opt.aide = true;
             return opt;

@@ -274,6 +274,6 @@ stateDiagram-v2
 - **Choix** : chaque algorithme multi-etapes est decoupe en petits helpers prives ou `static` (par exemple `generer()` -> `placerObstacles()` / `assurerConnectivite()` / `placerNourriture()` ; `majPheromones()` -> 3 phases ; `Ouvriere` -> `ramasserSiPresente()`, `choisirVoisinRecherche()`, `livrerAuNid()`, `deposerPheromoneRetour()` ; `Affichage::dessiner()` -> `dessinerTerrain()`, `dessinerFourmis()`, `mettreAJourTitre()`).
 - **Pourquoi** : chaque fonction tient sur 10 a 25 lignes et fait une seule chose, ce qui rend la lecture, le debogage et la presentation orale du code immediats.
 
-### Aleatoire simple (`std::srand` / `std::rand`)
-- **Choix** : wrappers inline `initAlea`, `aleaEntier`, `aleaReel` dans `Config.hpp` bases sur `<cstdlib>` / `<ctime>`.
-- **Pourquoi** : zero boilerplate, graine aleatoire par defaut via `std::time(nullptr)` (ou reproductible avec `--seed N`), largement suffisant pour une simulation academique.
+### Aleatoire reproductible (`std::mt19937`)
+- **Choix** : wrappers inline `initAlea`, `aleaEntier`, `aleaReel` dans `Config.hpp` bases sur `<random>` (`std::mt19937` et `std::uniform_*_distribution`).
+- **Pourquoi** : meilleure qualite statistique que `std::rand()` et reproductibilite strictement identique entre Linux, macOS et Windows pour une meme graine `--seed N`.

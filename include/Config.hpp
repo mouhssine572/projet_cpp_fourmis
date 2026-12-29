@@ -2,9 +2,8 @@
 #define CONFIG_HPP
 
 #include <cassert>
-#include <cstdlib>
-#include <ctime>
 #include <ostream>
+#include <random>
 #include <vector>
 
 // Parametres de la simulation
@@ -75,20 +74,29 @@ struct Position {
     }
 };
 
-inline void initAlea(unsigned int seed) {
+inline std::mt19937& generateurAlea() {
+    static std::mt19937 gen(std::random_device{}());
+    return gen;
+}
+
+inline unsigned int initAlea(unsigned int seed) {
     if (seed == 0) {
-        seed = (unsigned int)std::time(nullptr);
+        seed = std::random_device{}();
+        if (seed == 0) seed = 1;
     }
-    std::srand(seed);
+    generateurAlea().seed(seed);
+    return seed;
 }
 
 inline int aleaEntier(int minVal, int maxVal) {
     if (maxVal <= minVal) return minVal;
-    return minVal + std::rand() % (maxVal - minVal + 1);
+    std::uniform_int_distribution<int> dist(minVal, maxVal);
+    return dist(generateurAlea());
 }
 
 inline double aleaReel() {
-    return (double)std::rand() / ((double)RAND_MAX + 1.0);
+    static std::uniform_real_distribution<double> dist(0.0, 1.0);
+    return dist(generateurAlea());
 }
 
 template <typename T>
