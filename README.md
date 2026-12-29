@@ -19,7 +19,7 @@ make plot                     # genere evolution.png et heatmap.png (gnuplot)
 
 ### Options
 
-- `--gui` : ouvre la fenetre SFML (`Espace` pause, `+`/`-` ou `Haut`/`Bas` vitesse, `Q`/`Echap` quitter)
+- `--gui` : ouvre la fenetre SFML (`Espace` pause, `+`/`-` ou `Haut`/`Bas` vitesse, `R` relancer, `Q`/`Echap` quitter)
 - `--tours N` : limite de tours (defaut : 87600 = 10 ans)
 - `--seed N` : graine aleatoire (defaut : aleatoire)
 - `--help` : affiche l'aide

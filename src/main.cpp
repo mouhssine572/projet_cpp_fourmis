@@ -3,6 +3,7 @@
 #include <exception>
 #include <iomanip>
 #include <iostream>
+#include <memory>
 #include <stdexcept>
 #include <string>
 
@@ -15,7 +16,7 @@ struct Options {
 
 static void afficherAide(const char* prog) {
     std::cout << "Usage: " << prog << " [options]\n"
-              << "  --gui        Ouvre la fenetre SFML (Espace: pause, +/-: vitesse, Q: quitter)\n"
+              << "  --gui        Ouvre la fenetre SFML (Espace: pause, +/-: vitesse, R: relancer, Q: quitter)\n"
               << "  --tours N    Nombre max de tours (defaut: " << cfg::VIE_REINE_H << " = 10 ans)\n"
               << "  --seed N     Graine aleatoire (defaut: 0 = aleatoire)\n"
               << "  --help       Affiche cette aide\n";
@@ -62,19 +63,36 @@ static Options lireOptions(int argc, char* argv[]) {
     return opt;
 }
 
-static bool executerGui(Simulation& sim) {
+static bool executerGui(std::unique_ptr<Simulation>& sim, int maxTours) {
     Affichage ui;
-    if (!ui.ouvrir(sim)) return false;
-    while (ui.estOuvert() && !sim.terminee()) {
-        ui.gererEvenements();
-        if (ui.pretPourAvancer()) {
-            for (int k = 0; k < ui.toursParPas() && !sim.terminee(); ++k) {
-                sim.avancerTour();
+    if (!ui.ouvrir(*sim)) return false;
+
+    while (ui.estOuvert()) {
+        while (ui.estOuvert() && !sim->terminee()) {
+            ui.gererEvenements();
+            if (ui.consommerRelance()) {
+                std::cout << "[GUI] Relance d'une nouvelle simulation...\n";
+                sim = std::make_unique<Simulation>(maxTours, 0);
+                continue;
             }
+            if (ui.pretPourAvancer()) {
+                for (int k = 0; k < ui.toursParPas() && !sim->terminee(); ++k) {
+                    sim->avancerTour();
+                }
+            }
+            ui.dessiner(*sim);
         }
-        ui.dessiner(sim);
+        if (ui.estOuvert() && sim->terminee()) {
+            std::cout << "[GUI] Fin - " << *sim << " (R: relancer, Q/Echap: quitter)\n";
+            ui.attendreFermeture(*sim);
+        }
+        if (ui.estOuvert() && ui.consommerRelance()) {
+            std::cout << "[GUI] Relance d'une nouvelle simulation...\n";
+            sim = std::make_unique<Simulation>(maxTours, 0);
+        } else {
+            break;
+        }
     }
-    if (ui.estOuvert()) ui.attendreFermeture(sim);
     return true;
 }
 
@@ -102,14 +120,14 @@ int main(int argc, char* argv[]) {
             return 0;
         }
 
-        Simulation sim(opt.maxTours, opt.seed);
+        auto sim = std::make_unique<Simulation>(opt.maxTours, opt.seed);
         if (opt.modeGui) {
-            if (!executerGui(sim)) return 1;
+            if (!executerGui(sim, opt.maxTours)) return 1;
         } else {
-            executerConsole(sim);
+            executerConsole(*sim);
         }
 
-        afficherResume(sim);
+        afficherResume(*sim);
         return 0;
     } catch (const std::exception& e) {
         std::cerr << "Erreur : " << e.what() << "\n";

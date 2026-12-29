@@ -119,6 +119,9 @@ void Affichage::traiterTouche(sf::Keyboard::Key touche) {
         accelerer();
     } else if (touche == sf::Keyboard::Key::Down) {
         ralentir();
+    } else if (touche == sf::Keyboard::Key::R) {
+        relanceDemandee_ = true;
+        enPause_ = false;
     }
 }
 
@@ -211,8 +214,14 @@ void Affichage::dessiner(const Simulation& sim) {
     mettreAJourTitre(sim);
 }
 
+bool Affichage::consommerRelance() {
+    if (!relanceDemandee_) return false;
+    relanceDemandee_ = false;
+    return true;
+}
+
 void Affichage::attendreFermeture(const Simulation& sim) {
-    while (estOuvert()) {
+    while (estOuvert() && !relanceDemandee_) {
         gererEvenements();
         dessiner(sim);
     }
@@ -227,6 +236,7 @@ bool Affichage::ouvrir(const Simulation&) {
 bool Affichage::estOuvert() const { return false; }
 void Affichage::gererEvenements() {}
 bool Affichage::pretPourAvancer() { return false; }
+bool Affichage::consommerRelance() { return false; }
 void Affichage::dessiner(const Simulation&) {}
 void Affichage::attendreFermeture(const Simulation&) {}
 

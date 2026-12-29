@@ -17,6 +17,7 @@ public:
     void gererEvenements();
     bool pretPourAvancer();
     int toursParPas() const { return toursParPas_; }
+    bool consommerRelance();
     void dessiner(const Simulation& sim);
     void attendreFermeture(const Simulation& sim);
 
@@ -38,6 +39,7 @@ private:
     int toursParPas_;
     int delaiMs_;
     bool enPause_ = false;
+    bool relanceDemandee_ = false;
 };
 
 #endif
