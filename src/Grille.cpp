@@ -245,7 +245,8 @@ void Grille::placerGrosStocks() {
     }
 }
 
-void Grille::etendreColonie(int tailleCible) {
+double Grille::etendreColonie(int tailleCible) {
+    double recuperee = 0.0;
     while (static_cast<int>(colonie_.size()) < tailleCible) {
         std::vector<Position> candidates;
         for (Position c : colonie_) {
@@ -256,10 +257,16 @@ void Grille::etendreColonie(int tailleCible) {
         if (candidates.empty()) break;
 
         Position choisie = choisirAuHasard(candidates);
-        at(choisie).type = TypeCase::Colonie;
-        at(choisie).exploree = true;
+        Case& c = at(choisie);
+        if (c.nourriture > 0.0) {
+            recuperee += c.nourriture;
+            c.nourriture = 0.0;
+        }
+        c.type = TypeCase::Colonie;
+        c.exploree = true;
         colonie_.push_back(choisie);
     }
+    return recuperee;
 }
 
 void Grille::deposerPheromones(Position p, double quantite) {

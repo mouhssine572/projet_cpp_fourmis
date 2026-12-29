@@ -73,6 +73,7 @@ static void afficherResume(const Simulation& sim) {
               << " (Jour " << (sim.tour() / cfg::HEURES_PAR_JOUR) << ")"
               << " | Pop: " << sim.population()
               << " | Nourr: " << std::fixed << std::setprecision(2) << sim.nourriture()
+              << " | Larves volees: " << sim.larvesVolees()
               << " | Raison: " << sim.raisonFin() << "\n"
               << "Donnees ecrites dans evolution.txt et pheromones.dat\n";
 }

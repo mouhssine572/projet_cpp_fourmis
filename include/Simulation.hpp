@@ -24,6 +24,7 @@ public:
     int tour() const { return tour_; }
     int population() const { return (int)colonie_.size(); }
     double nourriture() const { return nourriture_; }
+    int larvesVolees() const { return larvesVolees_; }
     const std::string& raisonFin() const { return raisonFin_; }
 
     void deposerNourriture(double quantite) { nourriture_ += quantite; }

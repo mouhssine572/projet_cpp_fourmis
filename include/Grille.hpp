@@ -44,7 +44,7 @@ public:
     std::vector<Position> coins() const;
 
     void generer();
-    void etendreColonie(int tailleCible);
+    double etendreColonie(int tailleCible);
     void deposerPheromones(Position p, double quantite);
     void majPheromones();
     void exporterHeatmap(const std::string& fichier = "pheromones.dat") const;

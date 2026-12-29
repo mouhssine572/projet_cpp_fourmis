@@ -172,7 +172,7 @@ void Simulation::traiterJour() {
     genererNaissances();
 
     int casesRequises = population() / cfg::FOURMIS_PAR_CASE + 1;
-    grille_.etendreColonie(casesRequises);
+    deposerNourriture(grille_.etendreColonie(casesRequises));
 }
 
 void Simulation::nettoyerMorts() {
