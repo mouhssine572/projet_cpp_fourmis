@@ -9,12 +9,12 @@ Voir [Concepts.md](Concepts.md) pour les diagrammes (classes, sequence, etats) e
 ## Compilation & lancement
 
 ```bash
-make                 # compile ./fourmis (detecte SFML automatiquement)
-make SFML=0          # compile sans SFML
+make                        # compile ./simulation_executable (detecte SFML 2 ou 3 automatiquement)
+make SFML=0                 # compile sans SFML
 
-./fourmis            # simulation rapide en console -> evolution.txt + pheromones.dat
-./fourmis --gui      # simulation avec fenetre SFML
-make plot            # genere evolution.png et heatmap.png (gnuplot)
+./simulation_executable       # simulation rapide en console -> evolution.txt + pheromones.dat
+./simulation_executable --gui # simulation avec fenetre SFML
+make plot                     # genere evolution.png et heatmap.png (gnuplot)
 ```
 
 ### Options
