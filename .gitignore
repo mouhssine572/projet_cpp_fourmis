@@ -1,6 +1,8 @@
 # Binaires et objets compiles
 simulation_executable
 simulation_executable.exe
+test_simulation
+test_simulation.exe
 fourmis
 *.o
 
