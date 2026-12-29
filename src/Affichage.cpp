@@ -1,5 +1,6 @@
 #include "Affichage.hpp"
 #include <algorithm>
+#include <cstdint>
 #include <iomanip>
 #include <iostream>
 #include <sstream>
@@ -26,10 +27,18 @@ static const sf::Color COL_ESCLAVAGISTE(220, 40, 220);
 
 static sf::Color couleurPhero(double niveau) {
     double ratio = std::min(1.0, niveau / 200.0);
-    sf::Uint8 r = (sf::Uint8)(40 + 215 * ratio);
-    sf::Uint8 g = (sf::Uint8)(60 * (1.0 - ratio));
-    sf::Uint8 b = (sf::Uint8)(220 * (1.0 - ratio));
+    auto r = static_cast<std::uint8_t>(40 + 215 * ratio);
+    auto g = static_cast<std::uint8_t>(60 * (1.0 - ratio));
+    auto b = static_cast<std::uint8_t>(220 * (1.0 - ratio));
     return sf::Color(r, g, b);
+}
+
+static void poserPixel(sf::Image& img, int x, int y, const sf::Color& c) {
+#if SFML_VERSION_MAJOR >= 3
+    img.setPixel({static_cast<unsigned int>(x), static_cast<unsigned int>(y)}, c);
+#else
+    img.setPixel(static_cast<unsigned int>(x), static_cast<unsigned int>(y), c);
+#endif
 }
 
 static sf::Color couleurCase(const Case& c) {
@@ -55,18 +64,28 @@ static sf::Color couleurFourmi(const Fourmi& f) {
 
 bool Affichage::ouvrir(const Simulation& sim) {
     const Grille& g = sim.grille();
-    unsigned int w = (unsigned int)g.largeur();
-    unsigned int h = (unsigned int)g.hauteur();
-    unsigned int px = (unsigned int)cfg::ECHELLE_PX;
+    auto w = static_cast<unsigned int>(g.largeur());
+    auto h = static_cast<unsigned int>(g.hauteur());
+    auto px = static_cast<unsigned int>(cfg::ECHELLE_PX);
 
+#if SFML_VERSION_MAJOR >= 3
+    fenetre_ = std::make_unique<sf::RenderWindow>(
+        sf::VideoMode({w * px, h * px}), "Colonie de Fourmis");
+    image_.resize({w, h}, sf::Color::Black);
+#else
     fenetre_ = std::make_unique<sf::RenderWindow>(
         sf::VideoMode(w * px, h * px), "Colonie de Fourmis");
+    image_.create(w, h, sf::Color::Black);
+#endif
     fenetre_->setFramerateLimit(60);
 
-    image_.create(w, h, sf::Color::Black);
     if (!texture_.loadFromImage(image_)) return false;
-    sprite_.setTexture(texture_);
-    sprite_.setScale((float)px, (float)px);
+    sprite_ = std::make_unique<sf::Sprite>(texture_);
+#if SFML_VERSION_MAJOR >= 3
+    sprite_->setScale({static_cast<float>(px), static_cast<float>(px)});
+#else
+    sprite_->setScale(static_cast<float>(px), static_cast<float>(px));
+#endif
     horloge_.restart();
     return true;
 }
@@ -92,19 +111,31 @@ void Affichage::ralentir() {
 }
 
 void Affichage::traiterTouche(sf::Keyboard::Key touche) {
-    if (touche == sf::Keyboard::Q || touche == sf::Keyboard::Escape) {
+    if (touche == sf::Keyboard::Key::Q || touche == sf::Keyboard::Key::Escape) {
         fenetre_->close();
-    } else if (touche == sf::Keyboard::Space) {
+    } else if (touche == sf::Keyboard::Key::Space) {
         enPause_ = !enPause_;
-    } else if (touche == sf::Keyboard::Up) {
+    } else if (touche == sf::Keyboard::Key::Up) {
         accelerer();
-    } else if (touche == sf::Keyboard::Down) {
+    } else if (touche == sf::Keyboard::Key::Down) {
         ralentir();
     }
 }
 
 void Affichage::gererEvenements() {
     if (!fenetre_) return;
+#if SFML_VERSION_MAJOR >= 3
+    while (const auto ev = fenetre_->pollEvent()) {
+        if (ev->is<sf::Event::Closed>()) {
+            fenetre_->close();
+        } else if (const auto* txt = ev->getIf<sf::Event::TextEntered>()) {
+            if (txt->unicode == '+') accelerer();
+            else if (txt->unicode == '-') ralentir();
+        } else if (const auto* key = ev->getIf<sf::Event::KeyPressed>()) {
+            traiterTouche(key->code);
+        }
+    }
+#else
     sf::Event ev;
     while (fenetre_->pollEvent(ev)) {
         if (ev.type == sf::Event::Closed) {
@@ -116,6 +147,7 @@ void Affichage::gererEvenements() {
             traiterTouche(ev.key.code);
         }
     }
+#endif
 }
 
 bool Affichage::pretPourAvancer() {
@@ -131,7 +163,7 @@ bool Affichage::pretPourAvancer() {
 void Affichage::dessinerTerrain(const Grille& g) {
     for (int y = 0; y < g.hauteur(); ++y) {
         for (int x = 0; x < g.largeur(); ++x) {
-            image_.setPixel(x, y, couleurCase(g.at(x, y)));
+            poserPixel(image_, x, y, couleurCase(g.at(x, y)));
         }
     }
 }
@@ -144,14 +176,14 @@ void Affichage::dessinerFourmis(const Simulation& sim) {
             posReine = f->pos();
             continue;
         }
-        image_.setPixel(f->pos().x, f->pos().y, couleurFourmi(*f));
+        poserPixel(image_, f->pos().x, f->pos().y, couleurFourmi(*f));
     }
     for (const auto& e : sim.esclavagistes()) {
         if (!e->vivante()) continue;
-        image_.setPixel(e->pos().x, e->pos().y, COL_ESCLAVAGISTE);
+        poserPixel(image_, e->pos().x, e->pos().y, COL_ESCLAVAGISTE);
     }
     if (posReine) {
-        image_.setPixel(posReine.x, posReine.y, COL_REINE);
+        poserPixel(image_, posReine.x, posReine.y, COL_REINE);
     }
 }
 
@@ -174,7 +206,7 @@ void Affichage::dessiner(const Simulation& sim) {
 
     texture_.update(image_);
     fenetre_->clear();
-    fenetre_->draw(sprite_);
+    fenetre_->draw(*sprite_);
     fenetre_->display();
     mettreAJourTitre(sim);
 }

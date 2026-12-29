@@ -5,7 +5,7 @@ SRCS     = src/main.cpp src/Grille.cpp src/Fourmis.cpp src/Simulation.cpp src/Af
 HDRS     = include/Config.hpp include/Grille.hpp include/Fourmis.hpp include/Simulation.hpp include/Affichage.hpp
 
 # Auto-detection de SFML (forcer sans SFML : make SFML=0)
-SFML ?= $(shell test -f /usr/include/SFML/Graphics.hpp && echo 1 || echo 0)
+SFML ?= $(shell (test -f /usr/include/SFML/Graphics.hpp || test -f /usr/local/include/SFML/Graphics.hpp || pkg-config --exists sfml-graphics 2>/dev/null) && echo 1 || echo 0)
 ifeq ($(SFML),1)
     CXXFLAGS += -DUSE_SFML
     LDFLAGS  += -lsfml-graphics -lsfml-window -lsfml-system

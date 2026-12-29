@@ -32,7 +32,7 @@ private:
     std::unique_ptr<sf::RenderWindow> fenetre_;
     sf::Image image_;
     sf::Texture texture_;
-    sf::Sprite sprite_;
+    std::unique_ptr<sf::Sprite> sprite_;
     sf::Clock horloge_;
 #endif
     int toursParPas_;
